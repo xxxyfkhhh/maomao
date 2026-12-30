@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="女友小本本" />
+  <meta name="theme-color" content="#fff8f6" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon.png" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <title>女友小本本 · 喜好档案</title>
+  <style>
+    :root {
+      --bg: #fff8f6;
+      --card: #ffffff;
+      --text: #2b2323;
+      --muted: #8a7b7b;
+      --border: #f0e4e2;
+      --accent: #e86a7b;
+      --accent-soft: #fdecef;
+      --pin-bg: #fff6e5;
+      --pin-border: #f7dfb0;
+      --pin-text: #9c6514;
+      --danger: #d9485f;
+      --ok: #38a169;
+      --shadow: 0 6px 20px rgba(84, 42, 48, 0.06);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom));
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 16px 24px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .title-wrap p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .search-box input {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 14px;
+      padding: 11px 36px 11px 14px;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      box-shadow: var(--shadow);
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: #eee4e2;
+      color: var(--muted);
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 12px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 14px 4px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .card.pinned {
+      background: var(--pin-bg);
+      border-color: var(--pin-border);
+    }
+
+    .card.done {
+      opacity: 0.62;
+    }
+
+    .check-btn {
+      flex: 0 0 auto;
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      border-radius: 7px;
+      border: 2px solid #d8c6c4;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    .card.done .check-btn {
+      background: var(--ok);
+      border-color: var(--ok);
+    }
+
+    .card-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-text {
+      font-size: 15px;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .card.done .card-text {
+      text-decoration: line-through;
+    }
+
+    .card-meta {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .card.pinned .badge-pin {
+      background: #fce7bc;
+      color: var(--pin-text);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .card-ops {
+      display: flex;
+      gap: 4px;
+      flex: 0 0 auto;
+    }
+
+    .mini-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .mini-btn:active {
+      background: rgba(0, 0, 0, 0.06);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 14px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    /* 底部悬浮记一笔栏 */
+    .fab-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 248, 246, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+
+    .fab-inner {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .add-btn {
+      width: 100%;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 14px;
+      padding: 13px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(232, 106, 123, 0.28);
+    }
+
+    /* 弹窗 */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 20, 22, 0.42);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-mask.show {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border-radius: 22px 22px 0 0;
+      padding: 18px 18px calc(20px + env(safe-area-inset-bottom));
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.14);
+      animation: slideUp 0.18s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .cat-option {
+      border: 1px solid var(--border);
+      background: #fdf9f8;
+      border-radius: 11px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .cat-option.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 15px;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .modal-options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 13px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .backup-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #fdf9f8;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(16px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(43, 35, 35, 0.9);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 100;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title-wrap">
+        <h1>❤️ 女友小本本</h1>
+        <p id="statsText">共 0 条记录 · 数据存在本机浏览器</p>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="backupBtn">备份/导入</button>
+      </div>
+    </header>
+
+    <div class="search-box">
+      <input id="searchInput" type="search" placeholder="搜索食物、忌口、尺码、礼物..." />
+      <button class="clear-search" id="clearSearchBtn" aria-label="清空搜索">✕</button>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+
+    <div id="pinnedSection" style="display: none;">
+      <div class="section-title">
+        <span>📌 置顶核心</span>
+        <span id="pinnedCount"></span>
+      </div>
+      <div class="list" id="pinnedList"></div>
+    </div>
+
+    <div class="section-title">
+      <span id="normalTitle">📝 随手记录</span>
+      <span id="normalCount"></span>
+    </div>
+    <div class="list" id="normalList"></div>
+  </div>
+
+  <div class="fab-bar">
+    <div class="fab-inner">
+      <button class="add-btn" id="openAddBtn">+ 随手记一条</button>
+    </div>
+  </div>
+
+  <!-- 新增/编辑弹窗 -->
+  <div class="modal-mask" id="editModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">记一条喜好</h2>
+        <button class="icon-btn" id="closeEditBtn">取消</button>
+      </div>
+      <div class="cat-grid" id="catGrid"></div>
+      <textarea id="noteInput" placeholder="比如：奶茶三分糖去冰 / 不吃香菜 / 想吃楼下那家糖醋排骨"></textarea>
+      <div class="modal-options">
+        <label class="toggle-label">
+          <input type="checkbox" id="pinCheckbox" />
+          <span>📌 置顶为核心信息</span>
+        </label>
+      </div>
+      <button class="primary-btn" id="saveBtn">保存</button>
+    </div>
+  </div>
+
+  <!-- 备份/导入弹窗 -->
+  <div class="modal-mask" id="backupModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>数据备份与恢复</h2>
+        <button class="icon-btn" id="closeBackupBtn">关闭</button>
+      </div>
+      <div class="backup-actions">
+        <button class="secondary-btn" id="copyTextBtn">📋 一键复制全部内容（可贴进备忘录）</button>
+        <button class="secondary-btn" id="exportJsonBtn">⬇️ 导出 JSON 备份文件</button>
+        <label class="secondary-btn" for="importFileInput">⬆️ 从 JSON 备份文件恢复</label>
+        <input type="file" id="importFileInput" accept="application/json" style="display:none;" />
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'gf_notes_v1';
+
+    const CATEGORIES = [
+      { id: 'food', label: '🍔 美食饮品' },
+      { id: 'avoid', label: '🚫 忌口雷区' },
+      { id: 'hobby', label: '🎨 兴趣日常' },
+      { id: 'gift', label: '🎁 礼物心愿' },
+      { id: 'size', label: '👗 尺码穿搭' },
+      { id: 'date', label: '📅 重要日子' }
+    ];
+
+    const DEFAULT_ITEMS = [
+      { id: '1', category: 'avoid', text: '示例：不吃香菜和折耳根（可点击右侧删除或修改）', pinned: true, done: false, date: '2026/12/29' },
+      { id: '2', category: 'food', text: '示例：奶茶习惯三分糖、去冰', pinned: true, done: false, date: '2026/12/29' },
+      { id: '3', category: 'gift', text: '示例：提过喜欢某款香薰蜡烛', pinned: false, done: false, date: '2026/12/29' }
+    ];
+
+    let items = loadItems();
+    let activeTab = 'all';
+    let searchQuery = '';
+    let editingId = null;
+    let selectedCategory = 'food';
+
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_ITEMS));
+          return [...DEFAULT_ITEMS];
+        }
+        return JSON.parse(raw);
+      } catch {
+        return [...DEFAULT_ITEMS];
+      }
+    }
+
+    function saveItems() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function formatToday() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}/${m}/${day}`;
+    }
+
+    function getCategoryLabel(id) {
+      return (CATEGORIES.find(c => c.id === id) || {}).label || '📝 其他';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.style.display = 'none';
+      }, 1800);
+    }
+
+    function renderTabs() {
+      const tabsEl = document.getElementById('tabs');
+      const allTab = `<button class="tab ${activeTab === 'all' ? 'active' : ''}" data-tab="all">全部 (${items.length})</button>`;
+      const catTabs = CATEGORIES.map(c => {
+        const count = items.filter(i => i.category === c.id).length;
+        return `<button class="tab ${activeTab === c.id ? 'active' : ''}" data-tab="${c.id}">${c.label} ${count ? `(${count})` : ''}</button>`;
+      }).join('');
+      tabsEl.innerHTML = allTab + catTabs;
+    }
+
+    function createCardHTML(item) {
+      return `
+        <div class="card ${item.pinned ? 'pinned' : ''} ${item.done ? 'done' : ''}" data-id="${item.id}">
+          <button class="check-btn" data-action="toggle-done" title="标记完成">${item.done ? '✓' : ''}</button>
+          <div class="card-body">
+            <div class="card-text">${escapeHTML(item.text)}</div>
+            <div class="card-meta">
+              <span class="badge">${getCategoryLabel(item.category)}</span>
+              ${item.pinned ? '<span class="badge-pin">📌 置顶</span>' : ''}
+              <span>${item.date || ''}</span>
+            </div>
+          </div>
+          <div class="card-ops">
+            <button class="mini-btn" data-action="toggle-pin" title="置顶/取消置顶">${item.pinned ? '📌' : '📍'}</button>
+            <button class="mini-btn" data-action="edit" title="编辑">✏️</button>
+            <button class="mini-btn" data-action="delete" title="删除">🗑️</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHTML(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderList() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = items.filter(item => {
+        const matchTab = activeTab === 'all' || item.category === activeTab;
+        const matchSearch = !q || item.text.toLowerCase().includes(q) || getCategoryLabel(item.category).toLowerCase().includes(q);
+        return matchTab && matchSearch;
+      });
+
+      const pinned = filtered.filter(i => i.pinned);
+      const normal = filtered.filter(i => !i.pinned);
+
+      const pinnedSection = document.getElementById('pinnedSection');
+      const pinnedList = document.getElementById('pinnedList');
+      const normalList = document.getElementById('normalList');
+
+      document.getElementById('statsText').textContent = `共 ${items.length} 条记录 · 数据存在本机浏览器`;
+      document.getElementById('pinnedCount').textContent = `${pinned.length} 条`;
+      document.getElementById('normalCount').textContent = `${normal.length} 条`;
+
+      if (pinned.length > 0) {
+        pinnedSection.style.display = 'block';
+        pinnedList.innerHTML = pinned.map(createCardHTML).join('');
+      } else {
+        pinnedSection.style.display = 'none';
+      }
+
+      if (normal.length > 0) {
+        normalList.innerHTML = normal.map(createCardHTML).join('');
+      } else if (pinned.length === 0) {
+        normalList.innerHTML = `<div class="empty">还没有相关记录，点下方「+ 随手记一条」开始吧 ❤️</div>`;
+      } else {
+        normalList.innerHTML = `<div class="empty">当前分类下没有更多非置顶记录</div>`;
+      }
+    }
+
+    function render() {
+      renderTabs();
+      renderList();
+    }
+
+    function renderCatGrid() {
+      const grid = document.getElementById('catGrid');
+      grid.innerHTML = CATEGORIES.map(c => `
+        <div class="cat-option ${selectedCategory === c.id ? 'selected' : ''}" data-cat="${c.id}">
+          ${c.label}
+        </div>
+      `).join('');
+    }
+
+    function openEditModal(item = null) {
+      editingId = item ? item.id : null;
+      selectedCategory = item ? item.category : (activeTab === 'all' ? 'food' : activeTab);
+      document.getElementById('modalTitle').textContent = item ? '修改记录' : '记一条喜好';
+      document.getElementById('noteInput').value = item ? item.text : '';
+      document.getElementById('pinCheckbox').checked = item ? !!item.pinned : false;
+      renderCatGrid();
+      document.getElementById('editModal').classList.add('show');
+      setTimeout(() => document.getElementById('noteInput').focus(), 120);
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').classList.remove('show');
+    }
+
+    // 事件绑定
+    document.getElementById('tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.tab');
+      if (!btn) return;
+      activeTab = btn.dataset.tab;
+      render();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      document.getElementById('clearSearchBtn').style.display = searchQuery ? 'flex' : 'none';
+      renderList();
+    });
+
+    document.getElementById('clearSearchBtn').addEventListener('click', () => {
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').style.display = 'none';
+      renderList();
+    });
+
+    document.getElementById('openAddBtn').addEventListener('click', () => openEditModal(null));
+    document.getElementById('closeEditBtn').addEventListener('click', closeEditModal);
+    document.getElementById('editModal').addEventListener('click', (e) => {
+      if (e.target.id === 'editModal') closeEditModal();
+    });
+
+    document.getElementById('catGrid').addEventListener('click', (e) => {
+      const opt = e.target.closest('.cat-option');
+      if (!opt) return;
+      selectedCategory = opt.dataset.cat;
+      renderCatGrid();
+    });
+
+    document.getElementById('saveBtn').addEventListener('click', () => {
+      const text = document.getElementById('noteInput').value.trim();
+      if (!text) {
+        showToast('先写点内容再保存哦');
+        return;
+      }
+      const pinned = document.getElementById('pinCheckbox').checked;
+      if (editingId) {
+        const idx = items.findIndex(i => i.id === editingId);
+        if (idx !== -1) {
+          items[idx] = { ...items[idx], category: selectedCategory, text, pinned };
+        }
+        showToast('已更新');
+      } else {
+        items.unshift({
+          id: String(Date.now()),
+          category: selectedCategory,
+          text,
+          pinned,
+          done: false,
+          date: formatToday()
+        });
+        showToast('已记下来啦');
+      }
+      saveItems();
+      closeEditModal();
+      render();
+    });
+
+    document.querySelector('.app').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const card = btn.closest('.card');
+      if (!card) return;
+      const id = card.dataset.id;
+      const idx = items.findIndex(i => i.id === id);
+      if (idx === -1) return;
+
+      const action = btn.dataset.action;
+      if (action === 'toggle-done') {
+        items[idx].done = !items[idx].done;
+        saveItems();
+        render();
+      } else if (action === 'toggle-pin') {
+        items[idx].pinned = !items[idx].pinned;
+        saveItems();
+        render();
+        showToast(items[idx].pinned ? '已置顶' : '已取消置顶');
+      } else if (action === 'edit') {
+        openEditModal(items[idx]);
+      } else if (action === 'delete') {
+        if (confirm('确定要删除这条记录吗？')) {
+          items.splice(idx, 1);
+          saveItems();
+          render();
+          showToast('已删除');
+        }
+      }
+    });
+
+    // 备份与恢复
+    const backupModal = document.getElementById('backupModal');
+    document.getElementById('backupBtn').addEventListener('click', () => backupModal.classList.add('show'));
+    document.getElementById('closeBackupBtn').addEventListener('click', () => backupModal.classList.remove('show'));
+    backupModal.addEventListener('click', (e) => {
+      if (e.target.id === 'backupModal') backupModal.classList.remove('show');
+    });
+
+    document.getElementById('copyTextBtn').addEventListener('click', async () => {
+      const lines = CATEGORIES.map(c => {
+        const group = items.filter(i => i.category === c.id);
+        if (!group.length) return '';
+        return `【${c.label}】\n` + group.map(i => `${i.done ? '✅' : '⬜'} ${i.pinned ? '[置顶] ' : ''}${i.text} (${i.date})`).join('\n');
+      }).filter(Boolean).join('\n\n');
+
+      try {
+        await navigator.clipboard.writeText(lines || '暂无记录');
+        showToast('已复制全部内容');
+      } catch {
+        showToast('复制失败，请用导出 JSON');
+      }
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `女友小本本备份_${formatToday().replace(/\//g, '-')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已开始下载备份');
+    });
+
+    document.getElementById('importFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed)) throw new Error();
+          items = parsed;
+          saveItems();
+          render();
+          backupModal.classList.remove('show');
+          showToast('恢复成功');
+        } catch {
+          showToast('备份文件格式不对');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    render();
+  </script>
+</body>
+</html>
